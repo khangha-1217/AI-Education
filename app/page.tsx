@@ -83,6 +83,9 @@ export default function Home() {
             <a className="button" href="#tools">
               {t.explore}
             </a>
+            <a className="accountLink" href={"/auth?lang=" + language}>
+              {language === "vi" ? "Đăng nhập" : "Sign in"}
+            </a>
           </div>
           <div className="visual" aria-hidden="true">
             <div className="paper">

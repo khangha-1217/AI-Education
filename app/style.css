@@ -276,3 +276,36 @@ footer {
     font-size: 2.8rem;
   }
 }
+.accountLink {
+  margin-inline-start: 1rem;
+  text-decoration: underline;
+}
+.account {
+  max-width: 42rem;
+  margin: auto;
+  padding: 3rem 5%;
+}
+.account h1 {
+  font-size: clamp(2rem, 6vw, 3rem);
+}
+.account form,
+.account label {
+  display: grid;
+  gap: 0.65rem;
+}
+.account form {
+  margin: 1.5rem 0;
+}
+.account input,
+.account select,
+.account button {
+  font: inherit;
+  padding: 0.65rem;
+  border: 1px solid #8ca79e;
+  border-radius: 0.5rem;
+}
+.account button {
+  background: #195e50;
+  color: white;
+  cursor: pointer;
+}
