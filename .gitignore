@@ -1,2 +1,5 @@
 /.agents/
 /AGENTS.md
+/node_modules/
+/.next/
+*.tsbuildinfo
