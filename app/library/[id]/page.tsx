@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { database } from "../../../lib/supabase";
 import type { Publication } from "../../../lib/publications";
+import { AdPlacement } from "../ad-placement";
 
 export default async function PublicationPage({
   params,
@@ -45,6 +46,7 @@ export default async function PublicationPage({
           </a>
         )}
       </article>
+      <AdPlacement language={en ? "en" : "vi"} />
     </main>
   );
 }

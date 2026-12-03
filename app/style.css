@@ -410,8 +410,23 @@ select {
 .adminItem p {
   margin: 0.25rem 0;
 }
+.adPlacement {
+  display: grid;
+  place-items: center;
+  width: min(100%, 728px);
+  height: 112px;
+  margin: 1.5rem auto;
+  padding: 1rem;
+  border: 1px dashed var(--vd-border-subtle);
+  border-radius: var(--vd-radius-control);
+  background: var(--vd-surface-subtle);
+  color: var(--vd-text-muted);
+  text-align: center;
+  font-size: 0.875rem;
+}
 
 @media (max-width: 760px) {
+  .adPlacement { height: 120px; }
   .hero,
   .cards,
   .workspaceGrid {

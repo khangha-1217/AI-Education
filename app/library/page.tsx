@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { database } from "../../lib/supabase";
 import type { Publication } from "../../lib/publications";
+import { AdPlacement } from "./ad-placement";
 
 export default async function Library({
   searchParams,
@@ -28,6 +29,7 @@ export default async function Library({
         </Link>
       </div>
       <h1>{en ? "Resources and guides" : "Học liệu và hướng dẫn"}</h1>
+      <AdPlacement language={en ? "en" : "vi"} />
       <div className="cards">
         {items.map((item) => (
           <article className="card" key={item.id}>
