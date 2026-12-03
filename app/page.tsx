@@ -6,7 +6,8 @@ const copy = {
   vi: {
     nav: "Công cụ",
     label: "Dành cho giáo viên",
-    title: "Dành thêm thời gian cho điều quan trọng nhất.",
+    title: "Soạn bài và tạo đề",
+    titleAccent: "cùng AI.",
     intro:
       "Một không gian hỗ trợ giáo viên chuẩn bị bài dạy và xây dựng đề kiểm tra với AI.",
     explore: "Khám phá công cụ",
@@ -25,7 +26,8 @@ const copy = {
   en: {
     nav: "Tools",
     label: "Made for teachers",
-    title: "More time for what matters most.",
+    title: "Plan lessons and build tests",
+    titleAccent: "with AI.",
     intro:
       "A space to support teachers in preparing lessons and creating assessments with AI.",
     explore: "Explore the tools",
@@ -60,6 +62,9 @@ export default function Home() {
         </a>
         <nav aria-label={t.nav}>
           <a href="#tools">{t.nav}</a>
+          <a href={"/library?lang=" + language}>
+            {language === "vi" ? "Học liệu" : "Resources"}
+          </a>
           <label className="switch">
             <span className="srOnly">{t.language}</span>
             <select
@@ -78,7 +83,9 @@ export default function Home() {
         <section className="hero">
           <div className="heroCopy">
             <p className="eyebrow">{t.label}</p>
-            <h1>{t.title}</h1>
+            <h1>
+              {t.title} <span>{t.titleAccent}</span>
+            </h1>
             <p className="intro">{t.intro}</p>
             <a className="button" href="#tools">
               {t.explore}
@@ -88,47 +95,54 @@ export default function Home() {
             </a>
           </div>
           <div className="visual" aria-hidden="true">
-            <div className="paper">
-              <div className="paperTop">
-                <span>✦</span>
-                <span>GIÁO DỤC AI</span>
+            <div className="preview">
+              <div className="previewBar">
+                <span>✦</span> Giáo dục AI
               </div>
-              <div className="line wide" />
-              <div className="line medium" />
-              <div className="paperBlock">
-                <div className="check">✓</div>
-                <div>
-                  <div className="line short" />
-                  <div className="line long" />
-                  <div className="line medium" />
+              <div className="previewBody">
+                <div className="previewNav">
+                  <span className="previewActive">{t.nav}</span>
+                  <span>{t.lesson}</span>
+                  <span>{t.exam}</span>
                 </div>
-              </div>
-              <div className="paperBlock">
-                <div className="check blue">✦</div>
-                <div>
-                  <div className="line short" />
-                  <div className="line long" />
-                  <div className="line medium" />
+                <div className="previewContent">
+                  <strong>{t.tools}</strong>
+                  <div className="previewModule">
+                    <span className="icon">✎</span>
+                    <div>
+                      {t.lesson}
+                      <div className="previewLine" />
+                    </div>
+                  </div>
+                  <div className="previewModule">
+                    <span className="icon examIcon">☷</span>
+                    <div>
+                      {t.exam}
+                      <div className="previewLine" />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
-            <div className="visualAccent">✳</div>
           </div>
         </section>
         <section className="tools" id="tools">
           <div className="sectionHead">
-            <p className="eyebrow">GIÁO DỤC AI</p>
             <h2>{t.tools}</h2>
             <p>{t.toolsIntro}</p>
           </div>
           <div className="cards">
             <article className="card">
-              <span className="icon">✎</span>
+              <span className="icon" aria-hidden="true">
+                ✎
+              </span>
               <h3>{t.lesson}</h3>
               <p>{t.lessonText}</p>
             </article>
             <article className="card">
-              <span className="icon blueIcon">☷</span>
+              <span className="icon examIcon" aria-hidden="true">
+                ☷
+              </span>
               <h3>{t.exam}</h3>
               <p>{t.examText}</p>
             </article>
