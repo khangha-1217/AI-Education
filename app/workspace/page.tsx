@@ -33,6 +33,7 @@ export default async function Workspace({
         <nav aria-label={en ? "Workspace navigation" : "Điều hướng workspace"}>
           <a href="/">{en ? "Home" : "Trang chủ"}</a>
           {profile && <a href="#documents">{en ? "Documents" : "Tài liệu"}</a>}
+          {profile && <a href={"/workspace/questions?lang=" + (en ? "en" : "vi")}>{en ? "Question bank" : "Ngân hàng câu hỏi"}</a>}
           <a href={"/library?lang=" + (en ? "en" : "vi")}>{en ? "Resources" : "Học liệu"}</a>
           {administrator && <a href={"/library/admin?lang=" + (en ? "en" : "vi")}>{en ? "Manage content" : "Quản lý nội dung"}</a>}
         </nav>
@@ -75,11 +76,10 @@ export default async function Workspace({
         {profile && (
           <section className="panel" id="documents">
             <h2>{en ? "Documents" : "Tài liệu"}</h2>
-            <p>
-              {en
-                ? "Your workspace has no documents yet."
-                : "Workspace của bạn chưa có tài liệu."}
-            </p>
+            <p>{en ? "Create and manage questions for your tests." : "Tạo và quản lý câu hỏi cho đề kiểm tra."}</p>
+            <a className="textLink" href={"/workspace/questions?lang=" + (en ? "en" : "vi")}>
+              {en ? "Open question bank" : "Mở ngân hàng câu hỏi"}
+            </a>
           </section>
         )}
       </div>

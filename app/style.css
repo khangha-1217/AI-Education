@@ -410,6 +410,31 @@ select {
 .adminItem p {
   margin: 0.25rem 0;
 }
+.questionOptions {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--vd-border-subtle);
+  border-radius: var(--vd-radius-control);
+}
+.questionOptions[hidden] {
+  display: none;
+}
+.questionOptions legend {
+  font-weight: 700;
+}
+.questionListHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.questionList .adminItem a {
+  display: block;
+  overflow-wrap: anywhere;
+}
 .adPlacement {
   display: grid;
   place-items: center;

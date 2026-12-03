@@ -4,14 +4,18 @@
 
 **Blocked by:** [02 — Đăng ký email và mở workspace](02-dang-ky-email-va-workspace.md)
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
 [Đặc tả kỹ thuật](../spec.md)
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Giáo viên tạo, xem, sửa và xóa câu hỏi trong ngân hàng riêng. Sau khi tải lại trang, câu đã lưu mở được để tiếp tục biên tập.
-- [ ] Mỗi câu có chủ đề, một dạng trắc nghiệm hoặc tự luận và một trong bốn mức nhận biết, thông hiểu, vận dụng, vận dụng cao.
-- [ ] Câu trắc nghiệm có các phương án và đáp án hợp lệ. Câu tự luận có hướng dẫn chấm. Dữ liệu thiếu hoặc sai hiển thị lỗi có thể sửa.
-- [ ] Giáo viên khác và khách bị từ chối khi đọc, sửa hoặc xóa câu của chủ sở hữu.
+- [x] Giáo viên tạo, xem, sửa và xóa câu hỏi trong ngân hàng riêng. Sau khi tải lại trang, câu đã lưu mở được để tiếp tục biên tập.
+- [x] Mỗi câu có chủ đề, một dạng trắc nghiệm hoặc tự luận và một trong bốn mức nhận biết, thông hiểu, vận dụng, vận dụng cao.
+- [x] Câu trắc nghiệm có các phương án và đáp án hợp lệ. Câu tự luận có hướng dẫn chấm. Dữ liệu thiếu hoặc sai hiển thị lỗi có thể sửa.
+- [x] Giáo viên khác và khách bị từ chối khi đọc, sửa hoặc xóa câu của chủ sở hữu.
 - [ ] Kiểm thử trình duyệt cho phép quản lý câu hỏi bằng giao diện Việt/Anh trên PC và điện thoại.
+
+## Comments
+
+- 2026-12-03: Đã viết migration 003, giao diện và Server Actions cho ngân hàng câu hỏi. Kiểm thử PGlite xác nhận ràng buộc đáp án và RLS với hai giáo viên cùng khách; kiểm thử parser xác nhận dữ liệu trắc nghiệm/tự luận. Build và TypeScript đạt. Chưa áp dụng migration 003 trên Supabase thật nên chưa thể nghiệm thu luồng trình duyệt sau đăng nhập; cần người có quyền dự án chạy migration theo `supabase/README.md`.

@@ -17,3 +17,10 @@ values ('YOUR_AUTH_USER_UUID');
 ```
 
 That account can open `/library/admin`. Visitors can open `/library`.
+
+## Personal question bank
+
+Apply `003_question_bank.sql` in the same Supabase project's SQL Editor after
+`001_workspace.sql`. It adds the private `question_bank` table and policies
+that allow each signed-in teacher to read and change only their own questions.
+The workspace page links to `/workspace/questions` after a profile is saved.
