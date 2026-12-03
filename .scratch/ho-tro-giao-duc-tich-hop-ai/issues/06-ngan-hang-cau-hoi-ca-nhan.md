@@ -19,3 +19,4 @@
 ## Comments
 
 - 2026-12-03: Đã viết migration 003, giao diện và Server Actions cho ngân hàng câu hỏi. Kiểm thử PGlite xác nhận ràng buộc đáp án và RLS với hai giáo viên cùng khách; kiểm thử parser xác nhận dữ liệu trắc nghiệm/tự luận. Build và TypeScript đạt. Chưa áp dụng migration 003 trên Supabase thật nên chưa thể nghiệm thu luồng trình duyệt sau đăng nhập; cần người có quyền dự án chạy migration theo `supabase/README.md`.
+- Rà soát đặc tả phát hiện biểu mẫu chưa giữ nội dung khi Server Action trả lỗi. Đã chuyển các ô nhập sang trạng thái do React quản lý để giữ bản nháp; vẫn cần thử trực tiếp sau khi migration được áp dụng.
