@@ -24,7 +24,7 @@ export function QuestionForm({
     gradingGuide: editing?.grading_guide ?? "",
   }));
   return (
-    <form className="panel" action={action}>
+    <form className="panel" action={action} onReset={(event) => event.preventDefault()}>
       <h2>{editing ? (en ? "Edit question" : "Sửa câu hỏi") : (en ? "New question" : "Câu hỏi mới")}</h2>
       <input type="hidden" name="id" value={editing?.id ?? ""} />
       <input type="hidden" name="lang" value={en ? "en" : "vi"} />
