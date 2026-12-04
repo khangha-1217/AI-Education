@@ -1,0 +1,83 @@
+/* Action variants go on native buttons or links. The navigation variant is link-only. */
+:is(button:is(.primary, .secondary, .text), a[href]:is(.primary, .secondary, .text, .navLink)):not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-inline);
+  min-inline-size: var(--control-min-target);
+  min-block-size: var(--control-min-target);
+  max-inline-size: 100%;
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border: 1px solid var(--action-border, transparent);
+  border-radius: var(--button-radius);
+  background-color: var(--action-bg, transparent);
+  color: var(--action-fg, var(--text-link-fg));
+  font: var(--type-label) var(--font-ui);
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: var(--action-cursor, pointer);
+}
+
+:is(button:enabled:is(.primary, .secondary, .text), a[href]:is(.primary, .secondary, .text, .navLink)):not([hidden]) {
+  transition: background-color var(--motion-quick) var(--motion-easing);
+}
+
+.primary {
+  --action-bg: var(--button-primary-bg);
+  --action-fg: var(--button-primary-fg);
+}
+
+.primary:not(:disabled):where(:hover, :active) {
+  --action-bg: var(--button-primary-hover-bg);
+}
+
+.secondary {
+  --action-bg: var(--button-secondary-bg);
+  --action-fg: var(--button-secondary-fg);
+  --action-border: var(--button-secondary-border);
+}
+
+:is(.secondary, .text):not(:disabled):where(:hover, :active) {
+  --action-bg: var(--button-secondary-hover-bg);
+}
+
+.text {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+nav.navigation:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-inline);
+  min-inline-size: 0;
+}
+
+a[href].navLink:where(:hover, :active),
+a[href].navLink[aria-current]:not([aria-current="false"], [aria-current=""]) {
+  --action-bg: var(--nav-active-bg);
+  --action-fg: var(--nav-active-fg);
+}
+
+a[href].navLink[aria-current]:not([aria-current="false"], [aria-current=""]) {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+:is(button:is(.primary, .secondary, .text), a[href]:is(.primary, .secondary, .text, .navLink)):focus-visible {
+  outline: var(--focus-ring-width) solid var(--control-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+button:is(.primary, .secondary, .text):disabled {
+  --action-bg: var(--button-disabled-bg);
+  --action-fg: var(--button-disabled-fg);
+  --action-cursor: default;
+}
+
+/* Keep hidden controls out of the layout even under legacy display rules. */
+:is(.primary, .secondary, .text, .navLink, .navigation)[hidden]:not([hidden="until-found"]) {
+  display: none;
+}
