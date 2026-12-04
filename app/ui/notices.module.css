@@ -1,0 +1,25 @@
+/* Use the existing status or alert role on the element that contains the message. */
+.notice.notice[role] {
+  min-inline-size: 0;
+  padding: var(--space-stack);
+  border-radius: var(--radius-control);
+  background: var(--notice-bg);
+  color: var(--notice-fg);
+  overflow-wrap: anywhere;
+  font: var(--type-body) var(--font-ui);
+}
+
+.info {
+  --notice-bg: var(--notice-info-bg);
+  --notice-fg: var(--notice-info-fg);
+}
+
+.success {
+  --notice-bg: var(--notice-success-bg);
+  --notice-fg: var(--notice-success-fg);
+}
+
+.error {
+  --notice-bg: var(--notice-error-bg);
+  --notice-fg: var(--notice-error-fg);
+}
