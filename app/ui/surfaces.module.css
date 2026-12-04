@@ -1,0 +1,64 @@
+.card,
+.panel,
+.preview {
+  min-inline-size: 0;
+  padding: var(--card-padding);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+  overflow-wrap: anywhere;
+}
+
+.card:hover {
+  box-shadow: var(--card-hover-shadow);
+}
+
+.preview {
+  border-radius: var(--preview-radius);
+  background: var(--preview-bg);
+}
+
+.row {
+  min-inline-size: 0;
+  padding-block: var(--list-row-padding);
+  border-block-end: 1px solid var(--list-row-border);
+  overflow-wrap: anywhere;
+}
+
+.learningLabel,
+.aiLabel {
+  display: inline-block;
+  max-inline-size: 100%;
+  padding: var(--space-1) var(--space-inline);
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+  font: var(--type-label) var(--font-ui);
+}
+
+.learningLabel {
+  color: var(--learning-label-fg);
+  background: var(--learning-label-bg);
+}
+
+.aiLabel {
+  color: var(--ai-label-fg);
+  background: var(--ai-label-bg);
+}
+
+aside.adPreview {
+  display: grid;
+  place-items: center;
+  inline-size: min(100%, 728px);
+  min-block-size: var(--target-min);
+  block-size: auto;
+  margin: var(--space-section) auto;
+  padding: var(--space-section);
+  border: 1px dashed var(--ad-border);
+  border-radius: var(--radius-control);
+  background: var(--ad-bg);
+  color: var(--ad-fg);
+  text-align: center;
+  font: var(--type-meta) var(--font-ui);
+  overflow-wrap: anywhere;
+}
