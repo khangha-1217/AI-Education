@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./style.css";
+import "./design-tokens.css";
 
 export const metadata: Metadata = {
   title: "Giáo dục AI",
