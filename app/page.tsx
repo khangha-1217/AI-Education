@@ -1,6 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import actions from "./ui/actions.module.css";
+import surfaces from "./ui/surfaces.module.css";
+import { Select } from "./ui/select";
+import styles from "./landing.module.css";
+
+function Icon({ kind }: { kind: "brand" | "lesson" | "exam" }) {
+  const paths = {
+    brand: "M12 2v20M2 12h20M5 5l14 14M19 5 5 19",
+    lesson: "M4 20h16M6 16l10-10 3 3-10 10H6v-3Z",
+    exam: "M4 5h16M4 12h16M4 19h16",
+  };
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d={paths[kind]} />
+    </svg>
+  );
+}
 
 const copy = {
   vi: {
@@ -56,18 +73,18 @@ export default function Home() {
   }, [language]);
   return (
     <>
-      <header className="header">
-        <a className="brand" href="#top">
-          <span className="brandIcon">✦</span> Giáo dục AI
+      <header className={`${styles.header} header`}>
+        <a className={`${styles.brand} brand`} href="#top">
+          <span className={styles.brandIcon}><Icon kind="brand" /></span> Giáo dục AI
         </a>
-        <nav aria-label={t.nav}>
-          <a href="#tools">{t.nav}</a>
-          <a href={"/library?lang=" + language}>
+        <nav className={actions.navigation} aria-label={t.nav}>
+          <a className={actions.navLink} href="#tools">{t.nav}</a>
+          <a className={actions.navLink} href={"/library?lang=" + language}>
             {language === "vi" ? "Học liệu" : "Resources"}
           </a>
           <label className="switch">
             <span className="srOnly">{t.language}</span>
-            <select
+            <Select
               value={language}
               onChange={(event) =>
                 setLanguage(event.target.value as "vi" | "en")
@@ -75,50 +92,50 @@ export default function Home() {
             >
               <option value="vi">Tiếng Việt</option>
               <option value="en">English</option>
-            </select>
+            </Select>
           </label>
         </nav>
       </header>
-      <main id="top">
-        <section className="hero">
-          <div className="heroCopy">
-            <p className="eyebrow">{t.label}</p>
+      <main className={styles.page} id="top">
+        <section className={styles.hero}>
+          <div className={styles.heroCopy}>
+            <p className={styles.eyebrow}>{t.label}</p>
             <h1>
               {t.title} <span>{t.titleAccent}</span>
             </h1>
-            <p className="intro">{t.intro}</p>
-            <a className="button" href="#tools">
+            <p className={styles.intro}>{t.intro}</p>
+            <a className={actions.primary} href="#tools">
               {t.explore}
             </a>
-            <a className="accountLink" href={"/auth?lang=" + language}>
+            <a className={actions.secondary} href={"/auth?lang=" + language}>
               {language === "vi" ? "Đăng nhập" : "Sign in"}
             </a>
           </div>
-          <div className="visual" aria-hidden="true">
-            <div className="preview">
-              <div className="previewBar">
-                <span>✦</span> Giáo dục AI
+          <div className={styles.visual} aria-hidden="true">
+            <div className={`${styles.preview} ${surfaces.preview}`}>
+              <div className={`${styles.previewBar} previewBar`}>
+                <span><Icon kind="brand" /></span> Giáo dục AI
               </div>
               <div className="previewBody">
-                <div className="previewNav">
-                  <span className="previewActive">{t.nav}</span>
+                <div className={`${styles.previewNav} previewNav`}>
+                  <span className={`${styles.previewActive} previewActive`}>{t.nav}</span>
                   <span>{t.lesson}</span>
                   <span>{t.exam}</span>
                 </div>
                 <div className="previewContent">
                   <strong>{t.tools}</strong>
-                  <div className="previewModule">
-                    <span className="icon">✎</span>
+                  <div className={`${styles.previewModule} previewModule`}>
+                    <span className={`${styles.icon} ${styles.lessonIcon}`}><Icon kind="lesson" /></span>
                     <div>
                       {t.lesson}
-                      <div className="previewLine" />
+                      <div className={`${styles.previewLine} previewLine`} />
                     </div>
                   </div>
-                  <div className="previewModule">
-                    <span className="icon examIcon">☷</span>
+                  <div className={`${styles.previewModule} previewModule`}>
+                    <span className={`${styles.icon} ${styles.examIcon}`}><Icon kind="exam" /></span>
                     <div>
                       {t.exam}
-                      <div className="previewLine" />
+                      <div className={`${styles.previewLine} previewLine`} />
                     </div>
                   </div>
                 </div>
@@ -126,33 +143,29 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <section className="tools" id="tools">
+        <section className={styles.tools} id="tools">
           <div className="sectionHead">
             <h2>{t.tools}</h2>
             <p>{t.toolsIntro}</p>
           </div>
-          <div className="cards">
-            <article className="card">
-              <span className="icon" aria-hidden="true">
-                ✎
-              </span>
+          <div className={styles.cards}>
+            <article className={surfaces.card}>
+              <span className={`${styles.icon} ${styles.lessonIcon}`} aria-hidden="true"><Icon kind="lesson" /></span>
               <h3>{t.lesson}</h3>
               <p>{t.lessonText}</p>
             </article>
-            <article className="card">
-              <span className="icon examIcon" aria-hidden="true">
-                ☷
-              </span>
+            <article className={surfaces.card}>
+              <span className={`${styles.icon} ${styles.examIcon}`} aria-hidden="true"><Icon kind="exam" /></span>
               <h3>{t.exam}</h3>
               <p>{t.examText}</p>
             </article>
           </div>
         </section>
-        <aside>{t.note}</aside>
+        <aside className={styles.note}>{t.note}</aside>
       </main>
-      <footer>
-        <span className="brand">
-          <span className="brandIcon">✦</span> Giáo dục AI
+      <footer className={styles.footer}>
+        <span className={`${styles.brand} brand`}>
+          <span className={styles.brandIcon}><Icon kind="brand" /></span> Giáo dục AI
         </span>
       </footer>
     </>
