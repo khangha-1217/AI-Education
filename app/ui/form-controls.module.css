@@ -1,0 +1,120 @@
+/* Apply control to the native field and checkbox to the label wrapping its input. */
+:is(input:not([type="hidden"], [type="checkbox"], [type="radio"]), select, textarea).control {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--control-min-target);
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: var(--field-bg);
+  color: var(--field-fg);
+  font: var(--type-body) var(--font-ui);
+}
+
+.control::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.control:enabled:is(:user-invalid, [aria-invalid="true"]) {
+  border-color: var(--field-error);
+  border-style: dashed;
+}
+
+:is(input, select, textarea).control:disabled {
+  background-color: var(--color-disabled-bg);
+  color: var(--color-disabled-text);
+  opacity: 1;
+}
+
+textarea.control {
+  resize: vertical;
+}
+
+select.control {
+  appearance: auto;
+}
+
+.select:not([hidden]) {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+}
+
+.select > select.control:has(+ .chevron) {
+  appearance: none;
+  padding-inline-end: calc(var(--control-padding-inline) + var(--space-inline) + 1em);
+}
+
+.chevron {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--control-padding-inline);
+  inline-size: 1em;
+  block-size: 1em;
+  transform: translateY(-50%);
+  color: var(--field-icon);
+  pointer-events: none;
+}
+
+label.checkbox:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline);
+  min-inline-size: var(--control-min-target);
+  min-block-size: var(--control-min-target);
+  overflow-wrap: anywhere;
+  font: var(--type-label) var(--font-ui);
+}
+
+.checkbox > input[type="checkbox"] {
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  min-block-size: auto;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--color-action);
+}
+
+label.checkbox:has(> input[type="checkbox"]:disabled) {
+  color: var(--color-disabled-text);
+}
+
+input[type="file"].control {
+  padding-block: 0;
+  padding-inline-start: 0;
+}
+
+input[type="file"].control::file-selector-button {
+  min-inline-size: var(--control-min-target);
+  min-block-size: var(--control-min-target);
+  margin-inline-end: var(--space-inline);
+  padding-inline: var(--control-padding-inline);
+  border: 0;
+  border-inline-end: 1px solid var(--field-border);
+  background: var(--color-bg-soft);
+  color: inherit;
+  font: inherit;
+}
+
+input[type="file"].control:disabled::file-selector-button {
+  background: var(--color-disabled-bg);
+}
+
+.control:focus-visible,
+.checkbox > input[type="checkbox"]:focus-visible {
+  outline: var(--focus-ring-width) solid var(--control-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (forced-colors: active) {
+  .select > select.control:has(+ .chevron) {
+    appearance: auto;
+    padding-inline-end: var(--control-padding-inline);
+  }
+
+  .chevron {
+    display: none;
+  }
+}
