@@ -4,7 +4,7 @@ export function AdPlacement({ language, migrated = false }: { language: "vi" | "
   if (process.env.AD_PREVIEW_ENABLED !== "true") return null;
 
   return (
-    <aside className={migrated ? `adPlacement ${styles.adPreview}` : "adPlacement"} aria-label={language === "vi" ? "Vị trí quảng cáo thử nghiệm" : "Advertising preview"}>
+    <aside className={migrated ? styles.adPreview : "adPlacement"} aria-label={language === "vi" ? "Vị trí quảng cáo thử nghiệm" : "Advertising preview"}>
       <span>{language === "vi" ? "Vị trí quảng cáo thử nghiệm" : "Advertising preview"}</span>
     </aside>
   );
