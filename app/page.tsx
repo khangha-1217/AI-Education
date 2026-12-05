@@ -73,7 +73,7 @@ export default function Home() {
   }, [language]);
   return (
     <>
-      <header className={`${styles.header} header`}>
+      <header className={styles.header}>
         <a className={`${styles.brand} brand`} href="#top">
           <span className={styles.brandIcon}><Icon kind="brand" /></span> Giáo dục AI
         </a>
