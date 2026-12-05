@@ -3,6 +3,9 @@ import Link from "next/link";
 import { database } from "../../../lib/supabase";
 import type { Publication } from "../../../lib/publications";
 import { AdPlacement } from "../ad-placement";
+import actions from "../../ui/actions.module.css";
+import surfaces from "../../ui/surfaces.module.css";
+import styles from "./detail.module.css";
 
 export default async function PublicationPage({
   params,
@@ -23,30 +26,32 @@ export default async function PublicationPage({
   if (!data) notFound();
   const item = data as Publication;
   return (
-    <main className="account" lang={en ? "en" : "vi"}>
-      <Link href={"/library?lang=" + (en ? "en" : "vi")}>
-        {en ? "Resources and guides" : "Học liệu và hướng dẫn"}
-      </Link>
-      <article className="panel">
-        <span className="eyebrow">
-          {item.kind === "guide"
-            ? en
-              ? "Guide"
-              : "Hướng dẫn"
-            : en
-              ? "Resource"
-              : "Học liệu"}{" "}
-          · {item.language.toUpperCase()}
-        </span>
-        <h1>{item.title}</h1>
-        <p className="publicationBody">{item.body}</p>
-        {item.file_path && (
-          <a className="button" href={"/library/" + id + "/download"}>
-            {en ? "Download" : "Tải học liệu"}
-          </a>
-        )}
-      </article>
-      <AdPlacement language={en ? "en" : "vi"} />
+    <main className={styles.main} lang={en ? "en" : "vi"}>
+      <div className={styles.content}>
+        <Link className={actions.text} href={"/library?lang=" + (en ? "en" : "vi")}>
+          {en ? "Resources and guides" : "Học liệu và hướng dẫn"}
+        </Link>
+        <article className={`${surfaces.panel} ${styles.article}`}>
+          <span className={surfaces.learningLabel}>
+            {item.kind === "guide"
+              ? en
+                ? "Guide"
+                : "Hướng dẫn"
+              : en
+                ? "Resource"
+                : "Học liệu"}{" "}
+            · {item.language.toUpperCase()}
+          </span>
+          <h1 className={styles.title}>{item.title}</h1>
+          <p className={styles.body}>{item.body}</p>
+          {item.file_path && (
+            <a className={actions.primary} href={"/library/" + id + "/download"}>
+              {en ? "Download" : "Tải học liệu"}
+            </a>
+          )}
+        </article>
+        <AdPlacement language={en ? "en" : "vi"} migrated />
+      </div>
     </main>
   );
 }

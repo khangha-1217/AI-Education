@@ -1,0 +1,29 @@
+.main {
+  min-block-size: 100dvh;
+  padding: var(--space-6) var(--layout-gutter);
+  background: var(--color-bg-page);
+  color: var(--color-text-body);
+  font: var(--type-body) var(--font-ui);
+}
+
+.content {
+  max-inline-size: 44rem;
+  margin-inline: auto;
+}
+
+.article {
+  margin-block-start: var(--space-section);
+}
+
+.title {
+  margin-block-start: var(--space-stack);
+  color: var(--color-text-heading);
+  font: var(--type-page-title) var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.body {
+  margin-block: var(--space-section);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

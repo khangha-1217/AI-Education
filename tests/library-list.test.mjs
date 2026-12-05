@@ -109,20 +109,21 @@ async function inspectInChrome(origin, empty = false) {
     if (!empty) {
       await send("Page.navigate", { url: `${origin}/library/recent?lang=en` });
       for (let i = 0; i < 100; i++) {
-        if (await evaluate("!!document.querySelector('article.panel') && !!document.querySelector('aside.adPlacement')")) break;
+        if (await evaluate("document.readyState === 'complete' && !!document.querySelector('article h1') && !!document.querySelector('aside[aria-label]')")) break;
         await delay(100);
       }
+      await evaluate("document.fonts.ready.then(() => true)");
       assert.deepEqual(await evaluate(`(() => {
         const probe = document.createElement('span');
-        probe.style.color = 'var(--vd-text-muted)';
-        probe.style.backgroundColor = 'var(--vd-surface-subtle)';
+        probe.style.color = 'var(--ad-fg)';
+        probe.style.backgroundColor = 'var(--ad-bg)';
         document.body.append(probe);
-        const ad = getComputedStyle(document.querySelector('aside.adPlacement'));
+        const ad = getComputedStyle(document.querySelector('aside[aria-label]'));
         const expected = getComputedStyle(probe);
         const same = ad.color === expected.color && ad.backgroundColor === expected.backgroundColor;
         probe.remove();
-        return { same, panel: Boolean(document.querySelector('article.panel')) };
-      })()`), { same: true, panel: true }, "Unmigrated detail ad and panel must keep their legacy styling");
+        return { same, panel: Boolean(document.querySelector('article h1')) };
+      })()`), { same: true, panel: true }, "The migrated detail ad and article must render alongside the list migration");
     }
   } finally {
     socket?.close();
