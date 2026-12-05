@@ -1,0 +1,113 @@
+.main {
+  min-block-size: 100dvh;
+  padding: var(--space-6) var(--layout-gutter);
+  background: var(--color-bg-page);
+  color: var(--color-text-body);
+  font: var(--type-body) var(--font-ui);
+}
+
+.content {
+  max-inline-size: 76rem;
+  margin-inline: auto;
+}
+
+.bar,
+.listHead,
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-inline);
+}
+
+.bar,
+.listHead {
+  justify-content: space-between;
+}
+
+.bar {
+  margin-block-end: var(--space-section);
+}
+
+.title {
+  margin-block-end: var(--space-section);
+  color: var(--color-text-heading);
+  font: var(--type-page-title) var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.pageNotice {
+  margin-block: 0 var(--space-stack);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-section);
+  align-items: start;
+}
+
+.list,
+.row {
+  min-inline-size: 0;
+}
+
+.sectionTitle {
+  color: var(--color-text-heading);
+  font: var(--type-section-title) var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.sectionTitle:focus {
+  outline: var(--focus-ring-width) solid var(--control-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.empty {
+  margin-block: var(--space-section) 0;
+}
+
+.row {
+  padding-inline: var(--space-stack);
+}
+
+.selected {
+  border-inline-start: var(--focus-ring-width) solid var(--color-action);
+  background: var(--color-bg-soft);
+}
+
+.selectedText {
+  color: var(--color-link);
+  font: var(--type-label) var(--font-ui);
+}
+
+.prompt {
+  margin-block: var(--space-stack) var(--space-2);
+  color: var(--color-text-heading);
+  font: var(--type-item-title) var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  margin-block: 0 var(--space-stack);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.rowActions {
+  justify-content: flex-start;
+}
+
+.narrowLink {
+  display: inline-flex;
+}
+
+@media (min-width: 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  a[href].narrowLink.narrowLink:not([hidden]) {
+    display: none;
+  }
+}

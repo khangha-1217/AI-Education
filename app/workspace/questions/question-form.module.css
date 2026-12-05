@@ -1,0 +1,55 @@
+.form {
+  display: grid;
+  gap: var(--space-stack);
+  min-inline-size: 0;
+}
+
+.heading {
+  color: var(--color-text-heading);
+  font: var(--type-section-title) var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.heading:focus {
+  outline: var(--focus-ring-width) solid var(--control-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  color: var(--color-text-heading);
+  font: var(--type-label) var(--font-ui);
+}
+
+.options {
+  display: grid;
+  gap: var(--space-stack);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--space-section);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-control);
+}
+
+.options[hidden] {
+  display: none;
+}
+
+.options legend {
+  padding-inline: var(--space-2);
+  color: var(--color-text-heading);
+  font: var(--type-label) var(--font-ui);
+}
+
+.narrowLink {
+  display: inline-flex;
+  justify-self: start;
+}
+
+@media (min-width: 64rem) {
+  a[href].narrowLink.narrowLink:not([hidden]) {
+    display: none;
+  }
+}
