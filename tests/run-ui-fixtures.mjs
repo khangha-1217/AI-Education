@@ -1,0 +1,18 @@
+import { spawnSync } from "node:child_process";
+import { readdirSync } from "node:fs";
+
+const files = readdirSync("tests")
+  .filter(name => name.endsWith(".test.mjs"))
+  .map(name => `tests/${name}`);
+
+const result = spawnSync(process.execPath, ["--test", "--test-concurrency=1", ...files], {
+  stdio: "inherit",
+  env: {
+    ...process.env,
+    LIBRARY_FIXTURE_TEST: "1",
+    LIBRARY_DETAIL_FIXTURE_TEST: "1",
+    WORKSPACE_FIXTURE_TEST: "1",
+  },
+});
+
+process.exitCode = result.status ?? 1;

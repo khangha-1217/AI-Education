@@ -46,7 +46,7 @@ async function inspectWorkspaceInChrome(origin, cookie, setState) {
     await send("Network.enable");
     await send("Network.setCookie", { name: cookie.split("=")[0], value: cookie.split("=").slice(1).join("="), url: origin });
     await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-    for (const width of [320, 375, 1280]) {
+    for (const width of [320, 375, 1023, 1024, 1280]) {
       await send("Emulation.setDeviceMetricsOverride", { width, height: 812, deviceScaleFactor: width === 320 ? 4 : 1, mobile: false });
       for (const state of ["setup-vi", "setup-en", "ready-en", "ready-vi"]) {
         const setup = state.startsWith("setup");
@@ -82,9 +82,15 @@ async function inspectWorkspaceInChrome(origin, cookie, setState) {
         assert.ok(view.targets.every(Boolean), `${width}px ${state} controls need 44px targets`);
         assert.equal(parseFloat(view.motion), 0);
         assert.equal(view.title, setup ? language === "en" ? "Complete your profile" : "Hoàn thiện hồ sơ" : language === "en" ? "Your workspace" : "Không gian của bạn");
-        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
-        await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
-        assert.deepEqual(await evaluate(`({ home: document.activeElement?.getAttribute('href') === '/', focus: getComputedStyle(document.activeElement).outlineStyle !== 'none' })`), { home: true, focus: true });
+        const focusableCount = await evaluate("document.querySelectorAll('main a, main input:not([type=hidden]), main select, main button').length");
+        for (let index = 0; index < focusableCount; index++) {
+          await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+          await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+          assert.deepEqual(await evaluate(`({
+            order: document.activeElement === document.querySelectorAll('main a, main input:not([type=hidden]), main select, main button')[${index}],
+            focus: getComputedStyle(document.activeElement).outlineStyle !== 'none'
+          })`), { order: true, focus: true }, `${width}px ${state} focus order at ${index}`);
+        }
         if (!setup) {
           await send("Page.navigate", { url: `${origin}/workspace?lang=${language}&status=logout` });
           for (let i = 0; i < 100; i++) {
