@@ -74,7 +74,7 @@ export default function Home() {
   return (
     <>
       <header className={styles.header}>
-        <a className={`${styles.brand} brand`} href="#top">
+        <a className={styles.brand} href="#top">
           <span className={styles.brandIcon}><Icon kind="brand" /></span> Giáo dục AI
         </a>
         <nav className={actions.navigation} aria-label={t.nav}>
@@ -82,8 +82,8 @@ export default function Home() {
           <a className={actions.navLink} href={"/library?lang=" + language}>
             {language === "vi" ? "Học liệu" : "Resources"}
           </a>
-          <label className="switch">
-            <span className="srOnly">{t.language}</span>
+          <label>
+            <span className={styles.srOnly}>{t.language}</span>
             <Select
               value={language}
               onChange={(event) =>
@@ -113,29 +113,29 @@ export default function Home() {
           </div>
           <div className={styles.visual} aria-hidden="true">
             <div className={`${styles.preview} ${surfaces.preview}`}>
-              <div className={`${styles.previewBar} previewBar`}>
+              <div className={styles.previewBar}>
                 <span><Icon kind="brand" /></span> Giáo dục AI
               </div>
-              <div className="previewBody">
-                <div className={`${styles.previewNav} previewNav`}>
-                  <span className={`${styles.previewActive} previewActive`}>{t.nav}</span>
+              <div className={styles.previewBody}>
+                <div className={styles.previewNav}>
+                  <span className={styles.previewActive}>{t.nav}</span>
                   <span>{t.lesson}</span>
                   <span>{t.exam}</span>
                 </div>
-                <div className="previewContent">
+                <div className={styles.previewContent}>
                   <strong>{t.tools}</strong>
-                  <div className={`${styles.previewModule} previewModule`}>
+                  <div className={styles.previewModule}>
                     <span className={`${styles.icon} ${styles.lessonIcon}`}><Icon kind="lesson" /></span>
                     <div>
                       {t.lesson}
-                      <div className={`${styles.previewLine} previewLine`} />
+                      <div className={styles.previewLine} />
                     </div>
                   </div>
-                  <div className={`${styles.previewModule} previewModule`}>
+                  <div className={styles.previewModule}>
                     <span className={`${styles.icon} ${styles.examIcon}`}><Icon kind="exam" /></span>
                     <div>
                       {t.exam}
-                      <div className={`${styles.previewLine} previewLine`} />
+                      <div className={styles.previewLine} />
                     </div>
                   </div>
                 </div>
@@ -144,7 +144,7 @@ export default function Home() {
           </div>
         </section>
         <section className={styles.tools} id="tools">
-          <div className="sectionHead">
+          <div className={styles.sectionHead}>
             <h2>{t.tools}</h2>
             <p>{t.toolsIntro}</p>
           </div>
@@ -164,7 +164,7 @@ export default function Home() {
         <aside className={styles.note}>{t.note}</aside>
       </main>
       <footer className={styles.footer}>
-        <span className={`${styles.brand} brand`}>
+        <span className={styles.brand}>
           <span className={styles.brandIcon}><Icon kind="brand" /></span> Giáo dục AI
         </span>
       </footer>
