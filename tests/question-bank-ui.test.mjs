@@ -39,6 +39,15 @@ test("question bank preserves selection, types, drafts, and outcomes", {
       questions.unshift(question);
       return response.end(JSON.stringify(question));
     }
+    if (request.method === "PATCH") {
+      let body = "";
+      for await (const chunk of request) body += chunk;
+      const id = url.searchParams.get("id")?.replace(/^eq\./, "");
+      const question = questions.find(entry => entry.id === id);
+      if (!question) return response.end("null");
+      Object.assign(question, JSON.parse(body));
+      return response.end(JSON.stringify({ id }));
+    }
     if (request.method === "DELETE") {
       if (deleteMode === "error") {
         response.statusCode = 500;
@@ -92,6 +101,7 @@ test("question bank preserves selection, types, drafts, and outcomes", {
     await browser.navigate("/workspace/questions?lang=en");
     await browser.waitFor("document.readyState === 'complete' && !!document.querySelector('select[name=kind]')");
     await delay(900);
+    assert.equal(await browser.evaluate("document.querySelector('form:has(select[name=kind])').checkValidity()"), false);
     assert.equal(await browser.evaluate(`(() => {
       const list = document.querySelector('section');
       const form = document.querySelector('form:has(select[name=kind])');
@@ -143,6 +153,20 @@ test("question bank preserves selection, types, drafts, and outcomes", {
     await browser.waitFor("location.search.includes('status=deleted') && !!document.querySelector('[role=status]')");
     assert.match(await browser.evaluate("document.querySelector('[role=status]').textContent"), /Question deleted/);
     assert.equal(await browser.evaluate(`!!document.querySelector('section article input[value="${firstId}"]')`), false);
+    await browser.navigate(`/workspace/questions?id=${secondId}&lang=en`);
+    await browser.waitFor("document.readyState === 'complete' && document.querySelector('input[name=topic]')?.value === 'Geometry'");
+    await delay(900);
+    await browser.evaluate("(() => { const field = document.querySelector('textarea[name=prompt]'); field.focus(); field.setSelectionRange(field.value.length, field.value.length); return true; })()");
+    await browser.send("Input.insertText", { text: " updated" });
+    await browser.evaluate("document.querySelector('form:has(select[name=kind]) button:last-child').click()");
+    await browser.waitFor("location.search.includes('status=saved') && !!document.querySelector('[role=status]')");
+    assert.match(questions.find(entry => entry.id === secondId).prompt, /updated$/);
+    const retained = [...questions];
+    questions.length = 0;
+    await browser.navigate("/workspace/questions?lang=en");
+    await browser.waitFor("document.readyState === 'complete' && !!document.querySelector('section')");
+    assert.match(await browser.evaluate("document.querySelector('section').textContent"), /No questions yet/);
+    questions.push(...retained);
     await browser.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
     for (const width of [320, 375, 1023, 1024, 1280]) {
       await browser.send("Emulation.setDeviceMetricsOverride", { width, height: 812, deviceScaleFactor: width === 320 ? 4 : 1, mobile: false });
