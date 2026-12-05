@@ -38,7 +38,7 @@ export default async function Library({
           </Link>
         </div>
         <h1 className={styles.title}>{en ? "Resources and guides" : "Học liệu và hướng dẫn"}</h1>
-        <AdPlacement language={en ? "en" : "vi"} migrated />
+        <AdPlacement language={en ? "en" : "vi"} />
         <div className={styles.cards}>
           {items.map((item) => (
             <article className={`${surfaces.card} ${styles.card}`} key={item.id}>

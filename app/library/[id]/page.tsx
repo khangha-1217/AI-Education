@@ -50,7 +50,7 @@ export default async function PublicationPage({
             </a>
           )}
         </article>
-        <AdPlacement language={en ? "en" : "vi"} migrated />
+        <AdPlacement language={en ? "en" : "vi"} />
       </div>
     </main>
   );
