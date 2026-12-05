@@ -85,6 +85,22 @@ test("auth form methods, validation, language, and feedback", { skip: !origin &&
     assert.equal(await evaluate("document.querySelector('main').lang"), "en");
     assert.equal(await evaluate("document.querySelector('[role=status]').textContent.trim()"), "Check your email to verify your account.");
 
+    await send("Page.navigate", { url: origin + "/auth?lang=en&status=verify" });
+    await waitFor("!!document.querySelector('button[value=google]')");
+    await delay(500);
+    const tabOrder = ["home", "language", "email", "password", "signin", "signup", "google"];
+    for (const expected of tabOrder) {
+      await key("Tab", "Tab", 9);
+      const focus = await evaluate(`(() => {
+        const node = document.activeElement;
+        return {
+          target: node.matches('a[href="/"]') ? 'home' : node.matches('a[href*="lang=vi"]') ? 'language' : node.matches('button') ? node.value : node.name,
+          outlined: getComputedStyle(node).outlineStyle !== 'none'
+        };
+      })()`);
+      assert.deepEqual(focus, { target: expected, outlined: true });
+    }
+
     await evaluate(`(() => { window.__methods = []; document.querySelector('form').addEventListener('submit', event => { event.preventDefault(); event.stopPropagation(); window.__methods.push(event.submitter.value); }, true); return true; })()`);
     assert.equal(await evaluate("document.querySelector('form').checkValidity()"), false);
     await click('button[value=signin]');
@@ -92,14 +108,19 @@ test("auth form methods, validation, language, and feedback", { skip: !origin &&
     assert.deepEqual(await evaluate("window.__methods"), []);
     await click('button[value=google]');
     assert.deepEqual(await evaluate("window.__methods"), ["google"]);
+    await evaluate("document.querySelector('button[value=google]').focus()");
+    await key("Enter", "Enter", 13);
+    assert.deepEqual(await evaluate("window.__methods"), ["google", "google"]);
     await evaluate("document.querySelector('input[name=email]').value = 'invalid-email'");
     assert.equal(await evaluate("document.querySelector('form').checkValidity()"), false);
     await evaluate(`(() => { document.querySelector('input[name=email]').value = 'teacher@example.com'; document.querySelector('input[name=password]').value = 'valid-password'; return true; })()`);
     assert.equal(await evaluate("document.querySelector('form').checkValidity()"), true);
     await click('button[value=signup]');
+    await evaluate("document.querySelector('button[value=signup]').focus()");
+    await key("Enter", "Enter", 13);
     await evaluate("document.querySelector('button[value=signin]').focus()");
     await key("Enter", "Enter", 13);
-    assert.deepEqual(await evaluate("window.__methods"), ["google", "signup", "signin"]);
+    assert.deepEqual(await evaluate("window.__methods"), ["google", "google", "signup", "signup", "signin"]);
 
     await send("Page.navigate", { url: origin + "/auth?lang=en&status=error" });
     await waitFor("!!document.querySelector('[role=status]')");
