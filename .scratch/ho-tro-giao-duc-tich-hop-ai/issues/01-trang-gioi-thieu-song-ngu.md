@@ -8,12 +8,17 @@
 
 [Đặc tả kỹ thuật](../spec.md)
 
+**Điều kiện tiên quyết UI:** Hoàn tất `ui-redesign` 01–13 trước mọi thay đổi giao diện tiếp theo của ticket này.
+
+**Yêu cầu giao diện:** [MASTER.md](../../../design-system/ho-tro-giao-duc-tich-hop-ai/MASTER.md) là nguồn chuẩn trực quan. Tái dùng token trong `app/design-tokens.css`, action/navigation trong `app/ui/actions.module.css`, `Select` trong `app/ui/select.tsx` và surface trong `app/ui/surfaces.module.css`; không thêm màu theme cứng, button/link/control tự tạo kiểu hoặc bố cục trái Master.
+
 ## Tiêu chí nghiệm thu
 
 - [x] Trang giới thiệu mô tả chức năng soạn giáo án và tạo đề theo ma trận.
 - [x] Tiếng Việt là mặc định. Khách đổi qua lại Việt/Anh và toàn bộ nhãn, điều hướng cùng nội dung trang giới thiệu dùng ngôn ngữ đã chọn.
 - [x] Ở 360, 390 và 1280 px, nội dung đọc được, điều khiển dùng được bằng bàn phím và trang tránh cuộn ngang toàn trang.
 - [x] Có kết quả đo hiệu năng thử nghiệm cho trang giới thiệu để đối chiếu với mục tiêu Core Web Vitals trong đặc tả.
+- **Kiểm tra UI cho thay đổi tiếp theo:** Token và primitive dùng lại đúng chỗ; giao diện Việt/Anh responsive, không có giá trị theme hardcode và nhất quán với Master.
 
 ## Comments
 

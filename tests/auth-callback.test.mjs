@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
-test("OAuth callback redirects in both session outcomes and keeps language", async () => {
+test("Google start and OAuth callback keep language through success, failure, and cancellation", async () => {
   const exchanges = [];
   const user = { id: "12345678-1234-1234-1234-123456789abc", aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {} };
   const mock = createServer(async (request, response) => {
@@ -55,6 +55,9 @@ test("OAuth callback redirects in both session outcomes and keeps language", asy
     const missing = await get("lang=en");
     assert.equal(missing.status, 307);
     assert.equal(new URL(missing.headers.get("location")).pathname + new URL(missing.headers.get("location")).search, "/auth?status=error&lang=en");
+    const cancelled = await get("error=access_denied&lang=en");
+    assert.equal(cancelled.status, 307);
+    assert.equal(new URL(cancelled.headers.get("location")).pathname + new URL(cancelled.headers.get("location")).search, "/auth?status=error&lang=en");
     const verifier = "sb-127-auth-token-code-verifier=" + encodeURIComponent(JSON.stringify("fixture-verifier"));
     const failure = await get("code=bad&lang=vi", verifier);
     assert.equal(failure.status, 307);
@@ -67,6 +70,21 @@ test("OAuth callback redirects in both session outcomes and keeps language", asy
     const page = await fetch(`${origin}/auth?lang=en`);
     const action = (await page.text()).match(/name="(\$ACTION_ID_[^"]+)"/)?.[1];
     assert.ok(action, "Auth form exposes its Server Action");
+    const googleForm = new FormData();
+    googleForm.set(action, "");
+    googleForm.set("method", "google");
+    googleForm.set("lang", "vi");
+    const googleStart = await fetch(`${origin}/auth?lang=vi`, { method: "POST", body: googleForm, redirect: "manual", headers: { Origin: origin } });
+    assert.equal(googleStart.status, 303);
+    const authorize = new URL(googleStart.headers.get("location"));
+    assert.equal(authorize.pathname, "/auth/v1/authorize");
+    assert.equal(authorize.searchParams.get("provider"), "google");
+    assert.equal(new URL(authorize.searchParams.get("redirect_to")).pathname + new URL(authorize.searchParams.get("redirect_to")).search, "/auth/callback?lang=vi");
+    assert.ok(authorize.searchParams.get("code_challenge"));
+    const errorPage = await fetch(`${origin}/auth?lang=en&status=error`);
+    assert.match(await errorPage.text(), /Sign-in failed\. Please try again\./);
+    const vietnameseErrorPage = await fetch(`${origin}/auth?lang=vi&status=error`);
+    assert.match(await vietnameseErrorPage.text(), /Đăng nhập chưa thành công\. Vui lòng thử lại\./);
     const submit = async (method, email) => {
       const form = new FormData();
       form.set(action, "");

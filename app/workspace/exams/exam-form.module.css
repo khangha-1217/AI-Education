@@ -1,0 +1,10 @@
+.form { display: grid; gap: var(--space-stack); min-inline-size: 0; }
+.heading { color: var(--color-text-heading); font: var(--type-section-title) var(--font-ui); }
+.subheading { color: var(--color-text-heading); font: var(--type-item-title) var(--font-ui); }
+.field { display: grid; gap: var(--space-2); min-inline-size: 0; color: var(--color-text-heading); font: var(--type-label) var(--font-ui); }
+.cell { display: grid; gap: var(--space-stack); margin: 0; }
+.cell legend { padding-inline: var(--space-2); font: var(--type-label) var(--font-ui); }
+.twoFields { display: grid; gap: var(--space-stack); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mismatch { color: var(--color-error-text); }
+.match { color: var(--color-success-text); }
+.total { font: var(--type-label) var(--font-ui); }

@@ -12,6 +12,7 @@ test("library admin preserves permissions, publication states, and file rules", 
   let failSave = false;
   let failUpload = false;
   const uploads = [];
+  const deletes = [];
   const items = [
     { id: "resource-one", kind: "resource", language: "vi", title: "Draft lesson", body: "Lesson body", file_name: "Old lesson.pdf", file_path: "old-file", published: false },
     { id: "guide-one", kind: "guide", language: "en", title: "Published guide", body: "Guide body", file_name: null, file_path: null, published: true },
@@ -21,10 +22,18 @@ test("library admin preserves permissions, publication states, and file rules", 
     response.setHeader("Content-Type", "application/json");
     if (url.pathname === "/auth/v1/user") return response.end(JSON.stringify(user));
     if (url.pathname === "/rest/v1/site_admins") return response.end(JSON.stringify(admin ? { user_id: user.id } : null));
+    if (url.pathname === "/storage/v1/object/publications" && request.method === "DELETE") {
+      let body = "";
+      for await (const chunk of request) body += chunk;
+      const parsed = JSON.parse(body);
+      const prefixes = Array.isArray(parsed?.prefixes) ? parsed.prefixes : [];
+      deletes.push(...prefixes);
+      return response.end(JSON.stringify(prefixes.map(name => ({ name }))));
+    }
     if (url.pathname.startsWith("/storage/v1/object/publications/")) {
       if (request.method === "POST") {
         for await (const _chunk of request) { /* Consume upload. */ }
-        uploads.push(url.pathname);
+        uploads.push(url.pathname.replace("/storage/v1/object/publications/", ""));
         if (failUpload) {
           response.statusCode = 500;
           return response.end(JSON.stringify({ statusCode: "500", error: "Upload failed" }));
@@ -50,7 +59,7 @@ test("library admin preserves permissions, publication states, and file rules", 
     for await (const chunk of request) body += chunk;
     const values = JSON.parse(body);
     if (request.method === "POST") {
-      items.unshift({ id: "new-item", ...values });
+      items.unshift({ id: `new-item-${items.length}`, ...values });
       response.statusCode = 201;
       return response.end(JSON.stringify(items[0]));
     }
@@ -99,6 +108,7 @@ test("library admin preserves permissions, publication states, and file rules", 
     assert.equal(await submit(saveAction, { ...fields, kind: "guide" }), "/library/admin?status=saved");
     assert.equal(items[0].file_path, null);
     assert.equal(items[0].file_name, null);
+    assert.ok(deletes.includes("old-file"));
     const smallFile = new File(["replacement"], "Replacement.pdf", { type: "application/pdf" });
     assert.equal(await submit(saveAction, { ...fields, kind: "guide" }, smallFile), "/library/admin?status=invalid");
     assert.equal(await submit(saveAction, fields, smallFile), "/library/admin?status=saved");
@@ -106,12 +116,37 @@ test("library admin preserves permissions, publication states, and file rules", 
     assert.equal(uploads.length, 1);
     assert.equal(await submit(saveAction, fields), "/library/admin?status=saved");
     assert.equal(items[0].file_name, "Replacement.pdf");
+    const replacedPath = items[0].file_path;
     assert.equal(await submit(saveAction, { ...fields, id: "missing-item" }), "/library/admin?status=missing");
+
+    // 10 MiB exact boundary succeeds and removes superseded file; 10 MiB + 1 byte is rejected cleanly without HTTP 500.
+    const exactLimitFile = new File([new Uint8Array(10_485_760)], "Exact10MiB.pdf", { type: "application/pdf" });
+    assert.equal(await submit(saveAction, fields, exactLimitFile), "/library/admin?status=saved");
+    assert.equal(items[0].file_name, "Exact10MiB.pdf");
+    assert.ok(deletes.includes(replacedPath));
+
+    const uploadsBeforeOverLimit = uploads.length;
+    const overLimitFile = new File([new Uint8Array(10_485_761)], "Over10MiB.pdf", { type: "application/pdf" });
+    assert.equal(await submit(saveAction, fields, overLimitFile), "/library/admin?status=invalid");
+    assert.equal(uploads.length, uploadsBeforeOverLimit);
+    assert.equal(items[0].file_name, "Exact10MiB.pdf");
+
+    // Storage upload failure preserves existing publication and file.
     failUpload = true;
     assert.equal(await submit(saveAction, fields, smallFile), "/library/admin?status=error");
+    assert.equal(items[0].file_name, "Exact10MiB.pdf");
     failUpload = false;
+
+    // Database save failure after upload cleans up the newly uploaded storage object.
     failSave = true;
-    assert.equal(await submit(saveAction, fields), "/library/admin?status=error");
+    const uploadsBeforeFailSave = uploads.length;
+    const deletesBeforeFailSave = deletes.length;
+    assert.equal(await submit(saveAction, fields, smallFile), "/library/admin?status=error");
+    assert.equal(uploads.length, uploadsBeforeFailSave + 1);
+    const failedUploadPath = uploads.at(-1);
+    assert.equal(deletes.length, deletesBeforeFailSave + 1);
+    assert.equal(deletes.at(-1), failedUploadPath);
+    assert.equal(items[0].file_name, "Exact10MiB.pdf");
     failSave = false;
     const publishedHtml = await (await get("/library/admin?id=guide-one&lang=en")).text();
     const actions = [...publishedHtml.matchAll(/name="(\$ACTION_ID_[^"]+)"/g)].map(match => match[1]);
@@ -124,7 +159,7 @@ test("library admin preserves permissions, publication states, and file rules", 
     await browser.navigate("/library/admin?id=resource-one&lang=en#editor-heading");
     await browser.waitFor("document.readyState === 'complete' && document.activeElement?.id === 'editor-heading'");
     assert.match(await browser.evaluate("document.querySelector('section article').textContent"), /Editing.*Draft/);
-    assert.match(await browser.evaluate("document.querySelector('form:has(input[name=title])').textContent"), /Current file: Replacement.pdf/);
+    assert.match(await browser.evaluate("document.querySelector('form:has(input[name=title])').textContent"), /Current file: Exact10MiB.pdf/);
     await browser.evaluate("document.querySelector('a[href*=" + JSON.stringify("/library/admin?lang=en#editor-heading") + "]').click()");
     await browser.waitFor("!location.search.includes('id=') && document.activeElement?.id === 'editor-heading'");
     assert.equal(await browser.evaluate("document.querySelector('input[name=title]').value"), "");
@@ -166,6 +201,26 @@ test("library admin preserves permissions, publication states, and file rules", 
         assert.equal(parseFloat(view.motion), 0);
       }
     }
+    const resourceFile = new File(["new resource bytes"], "New resource.pdf", { type: "application/pdf" });
+    assert.equal(await submit(saveAction, { id: "", title: "New resource", kind: "resource", language: "vi", body: "Resource body", published: "on" }, resourceFile), "/library/admin?status=saved");
+    const createdResource = items[0];
+    assert.equal(createdResource.kind, "resource");
+    assert.equal(createdResource.file_name, "New resource.pdf");
+    assert.match(await (await get("/library?lang=en")).text(), /New resource/);
+    assert.equal((await fetch(`${fixture.origin}/library/${createdResource.id}/download`)).status, 200);
+    assert.equal(await submit(saveAction, { id: "", title: "New guide", kind: "guide", language: "en", body: "Guide body", published: "on" }), "/library/admin?status=saved");
+    assert.equal(items[0].kind, "guide");
+    assert.equal(items[0].file_path, null);
+    assert.match(await (await get("/library?lang=vi")).text(), /New guide/);
+    admin = false;
+    await browser.navigate("/library/admin?lang=en");
+    await browser.waitFor("location.pathname === '/library'");
+    assert.equal(await browser.evaluate("location.pathname"), "/library");
+    admin = true;
+    await browser.send("Network.deleteCookies", { name: cookie.split("=")[0], url: fixture.origin });
+    await browser.navigate("/library/admin?lang=en");
+    await browser.waitFor("location.pathname === '/library'");
+    assert.equal(await browser.evaluate("location.pathname"), "/library");
   } finally {
     browser?.close();
     fixture.close();

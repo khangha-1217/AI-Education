@@ -80,6 +80,9 @@ test("auth form methods, validation, language, and feedback", { skip: !origin &&
       status: "Hãy kiểm tra email để xác minh tài khoản.", switchUrl: "/auth?lang=en&status=verify",
     });
     await delay(1200);
+    await evaluate("document.querySelector('form').reportValidity()");
+    assert.equal(await evaluate("document.querySelector('input[name=email]').validationMessage"), "Vui lòng nhập email.");
+    assert.equal(await evaluate("document.querySelector('input[name=password]').validationMessage"), "Vui lòng nhập mật khẩu.");
     await click('a[href*="lang=en"]');
     await waitFor("location.search.includes('lang=en') && !!document.querySelector('[role=status]')");
     assert.equal(await evaluate("document.querySelector('main').lang"), "en");
@@ -101,8 +104,19 @@ test("auth form methods, validation, language, and feedback", { skip: !origin &&
       assert.deepEqual(focus, { target: expected, outlined: true });
     }
 
-    await evaluate(`(() => { window.__methods = []; document.querySelector('form').addEventListener('submit', event => { event.preventDefault(); event.stopPropagation(); window.__methods.push(event.submitter.value); }, true); return true; })()`);
+    await evaluate(`(() => { window.__methods = []; document.addEventListener('submit', event => { event.preventDefault(); event.stopPropagation(); window.__methods.push(event.submitter.value); }, true); return true; })()`);
+    const emailFieldAppearance = await evaluate(`Array.from(document.querySelectorAll('input[name=email], input[name=password]'), input => ({
+      invalid: input.matches(':user-invalid'), border: getComputedStyle(input).borderColor, style: getComputedStyle(input).borderStyle
+    }))`);
+    assert.ok(emailFieldAppearance.every(input => !input.invalid));
+    await click('button[value=google]');
+    assert.deepEqual(await evaluate("window.__methods"), ["google"]);
+    assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('input[name=email], input[name=password]'), input => ({
+      invalid: input.matches(':user-invalid'), border: getComputedStyle(input).borderColor, style: getComputedStyle(input).borderStyle
+    }))`), emailFieldAppearance, "Google sign-in must not mark empty email/password fields as invalid");
+    await evaluate("window.__methods = []");
     assert.equal(await evaluate("document.querySelector('form').checkValidity()"), false);
+    assert.equal(await evaluate("document.querySelector('input[name=email]').validationMessage"), "Please enter your email.");
     await click('button[value=signin]');
     await delay(100);
     assert.deepEqual(await evaluate("window.__methods"), []);
@@ -112,8 +126,11 @@ test("auth form methods, validation, language, and feedback", { skip: !origin &&
     await key("Enter", "Enter", 13);
     assert.deepEqual(await evaluate("window.__methods"), ["google", "google"]);
     await evaluate("document.querySelector('input[name=email]').value = 'invalid-email'");
+    await evaluate("document.querySelector('input[name=email]').dispatchEvent(new Event('input', { bubbles: true }))");
     assert.equal(await evaluate("document.querySelector('form').checkValidity()"), false);
+    assert.equal(await evaluate("document.querySelector('input[name=email]').validationMessage"), "Please enter a valid email address.");
     await evaluate(`(() => { document.querySelector('input[name=email]').value = 'teacher@example.com'; document.querySelector('input[name=password]').value = 'valid-password'; return true; })()`);
+    await evaluate("document.querySelectorAll('input[name=email], input[name=password]').forEach(input => input.dispatchEvent(new Event('input', { bubbles: true })))");
     assert.equal(await evaluate("document.querySelector('form').checkValidity()"), true);
     await click('button[value=signup]');
     await evaluate("document.querySelector('button[value=signup]').focus()");
@@ -132,7 +149,8 @@ test("auth form methods, validation, language, and feedback", { skip: !origin &&
       for (const language of ["vi", "en"]) {
         for (const status of ["verify", "error"]) {
           await send("Page.navigate", { url: `${origin}/auth?lang=${language}&status=${status}` });
-          await waitFor("!!document.querySelector('button[value=google]') && !!document.querySelector('[role=status]')");
+          await waitFor(`document.readyState === 'complete' && document.querySelector('main')?.lang === '${language}' &&
+            location.search.includes('status=${status}') && document.querySelector('button[value=google]')?.getBoundingClientRect().height >= 44`);
           assert.deepEqual(await evaluate(`({
           language: document.querySelector('main').lang,
           overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,

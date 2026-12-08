@@ -1,3 +1,4 @@
+import { message } from "../../../lib/i18n";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { database } from "../../../lib/supabase";
@@ -29,24 +30,20 @@ export default async function PublicationPage({
     <main className={styles.main} lang={en ? "en" : "vi"}>
       <div className={styles.content}>
         <Link className={actions.text} href={"/library?lang=" + (en ? "en" : "vi")}>
-          {en ? "Resources and guides" : "Học liệu và hướng dẫn"}
+          {message(en ? "en" : "vi", "library.detail.page.resources_and_guides")}
         </Link>
         <article className={`${surfaces.panel} ${styles.article}`}>
           <span className={surfaces.learningLabel}>
             {item.kind === "guide"
-              ? en
-                ? "Guide"
-                : "Hướng dẫn"
-              : en
-                ? "Resource"
-                : "Học liệu"}{" "}
+              ? message(en ? "en" : "vi", "library.detail.page.guide")
+              : message(en ? "en" : "vi", "library.detail.page.resource")}{" "}
             · {item.language.toUpperCase()}
           </span>
           <h1 className={styles.title}>{item.title}</h1>
           <p className={styles.body}>{item.body}</p>
           {item.file_path && (
             <a className={actions.primary} href={"/library/" + id + "/download"}>
-              {en ? "Download" : "Tải học liệu"}
+              {message(en ? "en" : "vi", "library.detail.page.download")}
             </a>
           )}
         </article>

@@ -1,3 +1,4 @@
+import { message } from "../../lib/i18n";
 import Link from "next/link";
 import { database } from "../../lib/supabase";
 import type { Publication } from "../../lib/publications";
@@ -31,25 +32,20 @@ export default async function Library({
                 <path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19" />
               </svg>
             </span>
-            Giáo dục AI
-          </Link>
+            {message(en ? "en" : "vi", "common.brand")}</Link>
           <Link className={actions.text} href={"/library?lang=" + (en ? "vi" : "en")}>
-            {en ? "Tiếng Việt" : "English"}
+            {message(en ? "en" : "vi", "library.page.switch_language")}
           </Link>
         </div>
-        <h1 className={styles.title}>{en ? "Resources and guides" : "Học liệu và hướng dẫn"}</h1>
+        <h1 className={styles.title}>{message(en ? "en" : "vi", "library.page.resources_and_guides")}</h1>
         <AdPlacement language={en ? "en" : "vi"} />
         <div className={styles.cards}>
           {items.map((item) => (
             <article className={`${surfaces.card} ${styles.card}`} key={item.id}>
               <span className={surfaces.learningLabel}>
                 {item.kind === "guide"
-                  ? en
-                    ? "Guide"
-                    : "Hướng dẫn"
-                  : en
-                    ? "Resource"
-                    : "Học liệu"}{" "}
+                  ? message(en ? "en" : "vi", "library.page.guide")
+                  : message(en ? "en" : "vi", "library.page.resource")}{" "}
                 · {item.language.toUpperCase()}
               </span>
               <h2 className={styles.cardTitle}>
@@ -65,7 +61,7 @@ export default async function Library({
           ))}
           {items.length === 0 && (
             <p className={styles.empty}>
-              {en ? "No published content yet." : "Chưa có nội dung được xuất bản."}
+              {message(en ? "en" : "vi", "library.page.no_published_content_yet")}
             </p>
           )}
         </div>

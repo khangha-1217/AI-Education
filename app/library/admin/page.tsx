@@ -1,3 +1,4 @@
+import { message } from "../../../lib/i18n";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdmin, type Publication } from "../../../lib/publications";
@@ -30,47 +31,47 @@ export default async function Admin({ searchParams }: {
     <main className={styles.main} lang={language}>
       <div className={styles.content}>
         <div className={styles.bar}>
-          <Link className={actions.text} href="/library">{en ? "Library" : "Kho học liệu"}</Link>
+          <Link className={actions.text} href="/library">{message(en ? "en" : "vi", "library.admin.page.library")}</Link>
           <Link className={actions.text} href={`/library/admin?lang=${en ? "vi" : "en"}`}>
-            {en ? "Tiếng Việt" : "English"}
+            {message(en ? "en" : "vi", "library.admin.page.switch_language")}
           </Link>
         </div>
-        <h1 className={styles.title}>{en ? "Manage public content" : "Quản lý nội dung công khai"}</h1>
+        <h1 className={styles.title}>{message(en ? "en" : "vi", "library.admin.page.manage_public_content")}</h1>
         {status && <p className={`${notices.notice} ${successful ? notices.success : notices.error} ${styles.notice}`}
           role={successful ? "status" : "alert"}>
-          {status === "saved" ? (en ? "Saved." : "Đã lưu.")
-            : status === "unpublished" ? (en ? "Unpublished." : "Đã gỡ xuất bản.")
-              : en ? "Could not save. Check the fields and try again." : "Chưa lưu được. Kiểm tra nội dung và thử lại."}
+          {status === "saved" ? (message(en ? "en" : "vi", "library.admin.page.saved"))
+            : status === "unpublished" ? (message(en ? "en" : "vi", "library.admin.page.unpublished"))
+              : message(en ? "en" : "vi", "library.admin.page.could_not_save_check_the_fields_and_try_again")}
         </p>}
         {id && !editing && <p className={`${notices.notice} ${notices.error} ${styles.notice}`} role="alert">
-          {en ? "Content not found." : "Không tìm thấy nội dung."}
+          {message(en ? "en" : "vi", "library.admin.page.content_not_found")}
         </p>}
         <div className={styles.layout}>
           <section className={`${surfaces.panel} ${styles.list}`} aria-labelledby="publication-list-heading">
             <div className={styles.listHead}>
               <h2 id="publication-list-heading" className={styles.sectionTitle} tabIndex={-1}>
-                {en ? "Content" : "Nội dung"}
+                {message(en ? "en" : "vi", "library.admin.page.content")}
               </h2>
               <a className={`${actions.text} ${styles.narrowLink}`} href="#editor-heading">
-                {en ? "Go to form" : "Đến biểu mẫu"}
+                {message(en ? "en" : "vi", "library.admin.page.go_to_form")}
               </a>
               {editing && <Link className={actions.text} href={`/library/admin?lang=${language}#editor-heading`}>
-                {en ? "New content" : "Nội dung mới"}
+                {message(en ? "en" : "vi", "library.admin.page.new_content")}
               </Link>}
             </div>
-            {items.length === 0 && <p className={styles.empty}>{en ? "No content yet." : "Chưa có nội dung nào."}</p>}
+            {items.length === 0 && <p className={styles.empty}>{message(en ? "en" : "vi", "library.admin.page.no_content_yet")}</p>}
             {items.map((item) => (
               <article className={`${surfaces.row} ${styles.row} ${editing?.id === item.id ? styles.selected : ""}`} key={item.id}>
-                {editing?.id === item.id && <span className={styles.selectedText}>{en ? "Editing" : "Đang sửa"}</span>}
+                {editing?.id === item.id && <span className={styles.selectedText}>{message(en ? "en" : "vi", "library.admin.page.editing")}</span>}
                 <p className={styles.itemTitle}>{item.title}</p>
-                <p className={styles.meta}>{item.published ? (en ? "Published" : "Đã xuất bản") : (en ? "Draft" : "Bản nháp")}</p>
+                <p className={styles.meta}>{item.published ? (message(en ? "en" : "vi", "library.admin.page.published")) : (message(en ? "en" : "vi", "library.admin.page.draft"))}</p>
                 <div className={styles.rowActions}>
                   <Link className={actions.text} href={`/library/admin?id=${item.id}&lang=${language}#editor-heading`}>
-                    {en ? "Edit" : "Sửa"}
+                    {message(en ? "en" : "vi", "library.admin.page.edit")}
                   </Link>
                   {item.published && <form action={unpublishPublication}>
                     <input type="hidden" name="id" value={item.id} />
-                    <button className={actions.secondary}>{en ? "Unpublish" : "Gỡ xuất bản"}</button>
+                    <button className={actions.secondary}>{message(en ? "en" : "vi", "library.admin.page.unpublish")}</button>
                   </form>}
                 </div>
               </article>
@@ -78,38 +79,38 @@ export default async function Admin({ searchParams }: {
           </section>
           <form className={`${surfaces.panel} ${styles.form}`} action={savePublication} aria-labelledby="editor-heading">
             <EditorHeading editingId={editing?.id}>
-              {editing ? (en ? "Edit content" : "Sửa nội dung") : (en ? "New content" : "Nội dung mới")}
+              {editing ? (message(en ? "en" : "vi", "library.admin.page.edit_content")) : (message(en ? "en" : "vi", "library.admin.page.new_content"))}
             </EditorHeading>
             <a className={`${actions.text} ${styles.narrowLink}`} href="#publication-list-heading">
-              {en ? "Back to list" : "Về danh sách"}
+              {message(en ? "en" : "vi", "library.admin.page.back_to_list")}
             </a>
             <input type="hidden" name="id" value={editing?.id ?? ""} />
-            <label className={styles.field}>{en ? "Title" : "Tiêu đề"}
+            <label className={styles.field}>{message(en ? "en" : "vi", "library.admin.page.title")}
               <input className={controls.control} name="title" maxLength={160} required defaultValue={editing?.title} />
             </label>
-            <label className={styles.field}>{en ? "Type" : "Loại"}
+            <label className={styles.field}>{message(en ? "en" : "vi", "library.admin.page.type")}
               <select className={controls.control} name="kind" defaultValue={editing?.kind ?? "resource"}>
-                <option value="resource">{en ? "Resource" : "Học liệu"}</option>
-                <option value="guide">{en ? "Guide" : "Hướng dẫn"}</option>
+                <option value="resource">{message(en ? "en" : "vi", "library.admin.page.resource")}</option>
+                <option value="guide">{message(en ? "en" : "vi", "library.admin.page.guide")}</option>
               </select>
             </label>
-            <label className={styles.field}>{en ? "Content language" : "Ngôn ngữ nội dung"}
+            <label className={styles.field}>{message(en ? "en" : "vi", "library.admin.page.content_language")}
               <select className={controls.control} name="language" defaultValue={editing?.language ?? "vi"}>
-                <option value="vi">Tiếng Việt</option><option value="en">English</option>
+                <option value="vi">{message(en ? "en" : "vi", "common.language_vietnamese")}</option><option value="en">{message(en ? "en" : "vi", "common.language_english")}</option>
               </select>
             </label>
-            <label className={styles.field}>{en ? "Content" : "Nội dung"}
+            <label className={styles.field}>{message(en ? "en" : "vi", "library.admin.page.content")}
               <textarea className={controls.control} name="body" rows={9} defaultValue={editing?.body} />
             </label>
-            {editing?.file_name && <p className={styles.filename}>{en ? "Current file: " : "Tệp hiện có: "}{editing.file_name}</p>}
-            <label className={styles.field}>{en ? "Resource file (up to 10 MB)" : "Tệp học liệu (tối đa 10 MB)"}
+            {editing?.file_name && <p className={styles.filename}>{message(en ? "en" : "vi", "library.admin.page.current_file")}{editing.file_name}</p>}
+            <label className={styles.field}>{message(en ? "en" : "vi", "library.admin.page.resource_file_up_to_10_mb")}
               <input className={controls.control} type="file" name="file" />
             </label>
             <label className={controls.checkbox}>
               <input type="checkbox" name="published" defaultChecked={editing?.published} />
-              {en ? "Publish now" : "Xuất bản ngay"}
+              {message(en ? "en" : "vi", "library.admin.page.publish_now")}
             </label>
-            <button className={actions.primary}>{en ? "Save" : "Lưu"}</button>
+            <button className={actions.primary}>{message(en ? "en" : "vi", "library.admin.page.save")}</button>
           </form>
         </div>
       </div>

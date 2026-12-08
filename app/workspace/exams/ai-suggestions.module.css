@@ -1,0 +1,87 @@
+.panel {
+  display: grid;
+  gap: var(--space-stack);
+  min-inline-size: 0;
+  border-inline-start: 3px solid var(--ai-context-rule);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-inline);
+}
+
+.heading {
+  color: var(--color-text-heading);
+  font: var(--type-section-title) var(--font-ui);
+}
+
+.subheading {
+  color: var(--color-text-heading);
+  font: var(--type-item-title) var(--font-ui);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-stack);
+  min-inline-size: 0;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  color: var(--color-text-heading);
+  font: var(--type-label) var(--font-ui);
+}
+
+.missingList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  color: var(--color-text-body);
+}
+
+.twoFields {
+  display: grid;
+  gap: var(--space-stack);
+}
+
+.suggestionCard {
+  display: grid;
+  gap: var(--space-stack);
+  margin: 0;
+  border-inline-start: 3px solid var(--ai-context-rule);
+}
+
+.suggestionCard legend {
+  padding-inline: var(--space-2);
+  font: var(--type-label) var(--font-ui);
+}
+
+.badges,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-inline);
+  align-items: center;
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font: var(--type-meta) var(--font-ui);
+}
+
+.summary {
+  color: var(--color-text-heading);
+  font: var(--type-label) var(--font-ui);
+}
+
+@media (min-width: 48rem) {
+  .twoFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,3 +1,4 @@
+import { message } from "../../lib/i18n";
 import { redirect } from "next/navigation";
 import { database } from "../../lib/supabase";
 import { saveProfile, signOut } from "../auth/actions";
@@ -37,40 +38,38 @@ export default async function Workspace({
                 <path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19" />
               </svg>
             </span>
-            Giáo dục AI
-          </a>
-          <nav className={actions.navigation} aria-label={en ? "Workspace navigation" : "Điều hướng workspace"}>
-            <a className={actions.navLink} href="/">{en ? "Home" : "Trang chủ"}</a>
-            {profile && <a className={actions.navLink} href="#documents">{en ? "Documents" : "Tài liệu"}</a>}
-            {profile && <a className={actions.navLink} href={"/workspace/questions?lang=" + (en ? "en" : "vi")}>{en ? "Question bank" : "Ngân hàng câu hỏi"}</a>}
-            <a className={actions.navLink} href={"/library?lang=" + (en ? "en" : "vi")}>{en ? "Resources" : "Học liệu"}</a>
-            {administrator && <a className={actions.navLink} href={"/library/admin?lang=" + (en ? "en" : "vi")}>{en ? "Manage content" : "Quản lý nội dung"}</a>}
+            {message(en ? "en" : "vi", "common.brand")}</a>
+          <nav className={actions.navigation} aria-label={message(en ? "en" : "vi", "workspace.page.workspace_navigation")}>
+            <a className={actions.navLink} href="/">{message(en ? "en" : "vi", "workspace.page.home")}</a>
+            {profile && <a className={actions.navLink} href="#documents">{message(en ? "en" : "vi", "workspace.page.documents")}</a>}
+            {profile && <a className={actions.navLink} href={"/workspace/questions?lang=" + (en ? "en" : "vi")}>{message(en ? "en" : "vi", "workspace.page.question_bank")}</a>}
+            {profile && <a className={actions.navLink} href={"/workspace/lessons?lang=" + (en ? "en" : "vi")}>{message(en ? "en" : "vi", "workspace.page.lesson_plans")}</a>}
+            {profile && <a className={actions.navLink} href={"/workspace/exams?lang=" + (en ? "en" : "vi")}>{message(en ? "en" : "vi", "workspace.page.exam_matrix")}</a>}
+            {profile && <a className={actions.navLink} href={"/workspace/ai-settings?lang=" + (en ? "en" : "vi")}>{message(en ? "en" : "vi", "workspace.page.ai_settings")}</a>}
+            <a className={actions.navLink} href={"/library?lang=" + (en ? "en" : "vi")}>{message(en ? "en" : "vi", "workspace.page.resources")}</a>
+            {administrator && <a className={actions.navLink} href={"/library/admin?lang=" + (en ? "en" : "vi")}>{message(en ? "en" : "vi", "workspace.page.manage_content")}</a>}
           </nav>
         </div>
         <h1 className={styles.title}>
           {profile
-            ? en
-              ? "Your workspace"
-              : "Không gian của bạn"
-            : en
-              ? "Complete your profile"
-              : "Hoàn thiện hồ sơ"}
+            ? message(en ? "en" : "vi", "workspace.page.your_workspace")
+            : message(en ? "en" : "vi", "workspace.page.complete_your_profile")}
         </h1>
         <div className={`${styles.layout} ${profile ? styles.ready : styles.setup}`}>
           {profile && (
             <section className={`${surfaces.panel} ${styles.documents}`} id="documents">
-              <h2 className={styles.sectionTitle}>{en ? "Documents" : "Tài liệu"}</h2>
-              <p>{en ? "Create and manage questions for your tests." : "Tạo và quản lý câu hỏi cho đề kiểm tra."}</p>
+              <h2 className={styles.sectionTitle}>{message(en ? "en" : "vi", "workspace.page.documents")}</h2>
+              <p>{message(en ? "en" : "vi", "workspace.page.no_documents_yet_create_and_manage_questions_for_your")}</p>
               <a className={actions.primary} href={"/workspace/questions?lang=" + (en ? "en" : "vi")}>
-                {en ? "Open question bank" : "Mở ngân hàng câu hỏi"}
+                {message(en ? "en" : "vi", "workspace.page.open_question_bank")}
               </a>
             </section>
           )}
           <div className={styles.settings}>
             <form className={`${surfaces.panel} ${styles.profileForm}`} action={saveProfile}>
-              {profile && <h2 className={styles.sectionTitle}>{en ? "Profile" : "Hồ sơ"}</h2>}
+              {profile && <h2 className={styles.sectionTitle}>{message(en ? "en" : "vi", "workspace.page.profile")}</h2>}
               <label className={styles.field}>
-                {en ? "Display name" : "Tên hiển thị"}
+                {message(en ? "en" : "vi", "workspace.page.display_name")}
                 <input
                   className={controls.control}
                   name="name"
@@ -80,29 +79,27 @@ export default async function Workspace({
                 />
               </label>
               <label className={styles.field}>
-                {en ? "Language" : "Ngôn ngữ"}
+                {message(en ? "en" : "vi", "workspace.page.language")}
                 <Select name="lang" defaultValue={en ? "en" : "vi"}>
-                  <option value="vi">Tiếng Việt</option>
-                  <option value="en">English</option>
+                  <option value="vi">{message(en ? "en" : "vi", "common.language_vietnamese")}</option>
+                  <option value="en">{message(en ? "en" : "vi", "common.language_english")}</option>
                 </Select>
               </label>
               {params.status === "error" && (
                 <p className={`${notices.notice} ${notices.error}`} role="alert">
-                  {en ? "Could not save your profile." : "Chưa lưu được hồ sơ."}
+                  {message(en ? "en" : "vi", "workspace.page.could_not_save_your_profile")}
                 </p>
               )}
-              <button className={actions.primary}>{en ? "Save profile" : "Lưu hồ sơ"}</button>
+              <button className={actions.primary}>{message(en ? "en" : "vi", "workspace.page.save_profile")}</button>
             </form>
             <form className={styles.signOut} action={signOut}>
               <input type="hidden" name="lang" value={en ? "en" : "vi"} />
               {params.status === "logout" && (
                 <p className={`${notices.notice} ${notices.error}`} role="alert">
-                  {en
-                    ? "Could not sign out. Please try again."
-                    : "Chưa đăng xuất được. Vui lòng thử lại."}
+                  {message(en ? "en" : "vi", "workspace.page.could_not_sign_out_please_try_again")}
                 </p>
               )}
-              <button className={actions.secondary}>{en ? "Sign out" : "Đăng xuất"}</button>
+              <button className={actions.secondary}>{message(en ? "en" : "vi", "workspace.page.sign_out")}</button>
             </form>
           </div>
         </div>

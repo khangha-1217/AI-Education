@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import WebSocket from "next/dist/compiled/ws/index.js";
 
-async function inspectWorkspaceInChrome(origin, cookie, setState) {
+async function inspectWorkspaceInChrome(origin, cookie, secondCookie, setState) {
   const chrome = spawn(process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe", [
     "--headless", "--disable-gpu", "--remote-debugging-port=0", "--remote-allow-origins=*",
     `--user-data-dir=${process.cwd()}/node_modules/.cache/workspace-test-${Date.now()}`, "about:blank",
@@ -67,6 +67,7 @@ async function inspectWorkspaceInChrome(origin, cookie, setState) {
             documents: Boolean(documents),
             documentsFirst: !documents || Boolean(documents.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING),
             anchor: !documents || document.querySelector('a[href="#documents"]') !== null,
+            emptyDocuments: !documents || documents.textContent.includes(${JSON.stringify(language === "en" ? "No documents yet" : "Chưa có tài liệu")}),
             profileError: Boolean(form.querySelector('[role=alert]')),
             columns: getComputedStyle(form.parentElement.parentElement).gridTemplateColumns.split(' ').length,
             overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -76,7 +77,7 @@ async function inspectWorkspaceInChrome(origin, cookie, setState) {
         })()`);
         assert.equal(view.language, language);
         assert.equal(view.documents, !setup);
-        assert.equal(view.documentsFirst && view.anchor && view.profileError, true);
+        assert.equal(view.documentsFirst && view.anchor && view.emptyDocuments && view.profileError, true);
         assert.equal(view.columns, !setup && width >= 1024 ? 2 : 1);
         assert.equal(view.overflow, false, `${width}px ${state} must reflow`);
         assert.ok(view.targets.every(Boolean), `${width}px ${state} controls need 44px targets`);
@@ -101,30 +102,49 @@ async function inspectWorkspaceInChrome(origin, cookie, setState) {
         }
       }
     }
+    await send("Network.setCookie", { name: secondCookie.split("=")[0], value: secondCookie.split("=").slice(1).join("="), url: origin });
+    await send("Page.navigate", { url: `${origin}/workspace?owner_id=12345678-1234-1234-1234-123456789abc&lang=vi` });
+    for (let i = 0; i < 100; i++) {
+      if (await evaluate("document.readyState === 'complete' && document.querySelector('input[name=name]')?.value === 'Second teacher'")) break;
+      await delay(100);
+    }
+    assert.equal(await evaluate("document.querySelector('input[name=name]')?.value"), "Second teacher");
+    await send("Network.deleteCookies", { name: secondCookie.split("=")[0], url: origin });
+    await send("Page.navigate", { url: `${origin}/workspace?lang=en` });
+    for (let i = 0; i < 100; i++) {
+      if (await evaluate("location.pathname === '/auth' && location.search === '?lang=en'")) break;
+      await delay(100);
+    }
+    assert.equal(await evaluate("location.pathname + location.search"), "/auth?lang=en");
   } finally {
     socket?.close();
     chrome.kill();
   }
 }
 
-test("workspace preserves setup, profile language, admin gate, and failure redirects", {
+test("workspace preserves setup, owner isolation, language, admin gate, and failure redirects", {
   skip: !process.env.WORKSPACE_FIXTURE_TEST && "Set WORKSPACE_FIXTURE_TEST=1 to run the Next fixture",
 }, async () => {
   const user = { id: "12345678-1234-1234-1234-123456789abc", aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {} };
+  const secondUser = { ...user, id: "12345678-1234-1234-1234-123456789abd", app_metadata: { provider: "google", providers: ["google"] } };
   let profile = null;
+  let secondProfile = null;
   let admin = false;
   let failSave = false;
   let failLogout = false;
   const mock = createServer(async (request, response) => {
     const url = new URL(request.url, "http://127.0.0.1");
+    const token = request.headers.authorization?.replace(/^Bearer /i, "");
+    const subject = token?.split(".")[1] ? JSON.parse(Buffer.from(token.split(".")[1], "base64url")).sub : user.id;
+    const currentUser = subject === secondUser.id ? secondUser : user;
     response.setHeader("Content-Type", "application/json");
     if (url.pathname === "/auth/v1/user") {
-      response.end(JSON.stringify(user));
+      response.end(JSON.stringify(currentUser));
     } else if (url.pathname === "/auth/v1/logout") {
       response.statusCode = failLogout ? 500 : 204;
       response.end(failLogout ? JSON.stringify({ code: "logout_failed", msg: "Failed" }) : "");
     } else if (url.pathname === "/rest/v1/site_admins") {
-      response.end(JSON.stringify(admin ? { user_id: user.id } : null));
+      response.end(JSON.stringify(admin && currentUser.id === user.id ? { user_id: user.id } : null));
     } else if (url.pathname === "/rest/v1/workspaces" && request.method === "POST") {
       let body = "";
       for await (const chunk of request) body += chunk;
@@ -132,12 +152,15 @@ test("workspace preserves setup, profile language, admin gate, and failure redir
         response.statusCode = 500;
         response.end(JSON.stringify({ code: "save_failed", message: "Failed" }));
       } else {
-        profile = JSON.parse(body);
+        const saved = JSON.parse(body);
+        if (currentUser.id === secondUser.id) secondProfile = saved;
+        else profile = saved;
         response.statusCode = 201;
-        response.end(JSON.stringify(profile));
+        response.end(JSON.stringify(saved));
       }
     } else if (url.pathname === "/rest/v1/workspaces") {
-      response.end(JSON.stringify(profile));
+      const owner = url.searchParams.get("owner_id")?.replace(/^eq\./, "");
+      response.end(JSON.stringify(owner && owner !== currentUser.id ? null : currentUser.id === secondUser.id ? secondProfile : profile));
     } else {
       response.statusCode = 404;
       response.end(JSON.stringify({ message: "Unexpected fixture route" }));
@@ -160,6 +183,8 @@ test("workspace preserves setup, profile language, admin gate, and failure redir
   const expires = Math.floor(Date.now() / 1000) + 3600;
   const jwt = [encode({ alg: "HS256", typ: "JWT" }), encode({ sub: user.id, exp: expires }), "fixture"].join(".");
   const cookie = "sb-127-auth-token=base64-" + encode({ access_token: jwt, refresh_token: "fixture", expires_at: expires, expires_in: 3600, token_type: "bearer", user });
+  const secondJwt = [encode({ alg: "HS256", typ: "JWT" }), encode({ sub: secondUser.id, exp: expires }), "fixture"].join(".");
+  const secondCookie = "sb-127-auth-token=base64-" + encode({ access_token: secondJwt, refresh_token: "fixture", expires_at: expires, expires_in: 3600, token_type: "bearer", user: secondUser });
   const get = (url, authenticated = true) => fetch(origin + url, { redirect: "manual", headers: authenticated ? { Cookie: cookie } : {} });
   try {
     let ready = false;
@@ -169,6 +194,11 @@ test("workspace preserves setup, profile language, admin gate, and failure redir
       await delay(100);
     }
     assert.ok(ready, `Next did not start: ${log}`);
+    const guestHome = await (await get("/", false)).text();
+    assert.match(guestHome, /href="\/auth\?lang=vi"/);
+    const signedInHome = await (await get("/")).text();
+    assert.match(signedInHome, /href="\/workspace\?lang=vi"/, "Returning teachers need a direct workspace entry on the home page");
+    assert.doesNotMatch(signedInHome, /href="\/auth\?lang=vi"/, "Returning teachers should not be asked to sign in again");
     for (const language of ["vi", "en"]) {
       const guest = await get(`/workspace?lang=${language}`, false);
       assert.equal(guest.status, 307);
@@ -180,11 +210,11 @@ test("workspace preserves setup, profile language, admin gate, and failure redir
     assert.doesNotMatch(setup, /workspace\/questions\?lang=/);
     const saveAction = setup.match(/name="(\$ACTION_ID_[^"]+)"/)?.[1];
     assert.ok(saveAction);
-    const submit = async (action, fields) => {
+    const submit = async (action, fields, submittedCookie = cookie) => {
       const form = new FormData();
       form.set(action, "");
       for (const [key, value] of Object.entries(fields)) form.set(key, value);
-      const response = await fetch(origin + "/workspace?lang=en", { method: "POST", body: form, redirect: "manual", headers: { Cookie: cookie, Origin: origin } });
+      const response = await fetch(origin + "/workspace?lang=en", { method: "POST", body: form, redirect: "manual", headers: { Cookie: submittedCookie, Origin: origin } });
       assert.equal(response.status, 303);
       const location = new URL(response.headers.get("location"), origin);
       return location.pathname + location.search;
@@ -203,6 +233,13 @@ test("workspace preserves setup, profile language, admin gate, and failure redir
     assert.equal(await submit(action, { name: "Teacher Two", lang: "vi" }), "/workspace?lang=vi");
     assert.equal(profile.display_name, "Teacher Two");
     assert.equal(profile.language, "vi");
+    const secondSetup = await (await fetch(origin + `/workspace?owner_id=${user.id}&lang=vi`, { headers: { Cookie: secondCookie } })).text();
+    assert.match(secondSetup, /Hoàn thiện hồ sơ/);
+    assert.doesNotMatch(secondSetup, /Teacher Two/);
+    assert.equal(await submit(saveAction, { name: "Second teacher", lang: "en", owner_id: user.id }, secondCookie), "/workspace?lang=en");
+    assert.equal(secondProfile.owner_id, secondUser.id);
+    assert.match(await (await fetch(origin + "/workspace?lang=vi", { headers: { Cookie: secondCookie } })).text(), /Second teacher/);
+    assert.match(await (await get("/workspace?lang=vi")).text(), /Teacher Two/);
     failSave = true;
     assert.equal(await submit(action, { name: "Retry", lang: "en" }), "/workspace?lang=en&status=error");
     assert.match(await (await get("/workspace?status=error&lang=en")).text(), /Chưa lưu được hồ sơ/);
@@ -212,7 +249,7 @@ test("workspace preserves setup, profile language, admin gate, and failure redir
     assert.ok(actions.length >= 2);
     assert.equal(await submit(actions.at(-1), { lang: "en" }), "/workspace?status=logout&lang=en");
     assert.match(await (await get("/workspace?status=logout&lang=en")).text(), /Chưa đăng xuất được/);
-    await inspectWorkspaceInChrome(origin, cookie, (nextProfile, nextAdmin) => { profile = nextProfile; admin = nextAdmin; });
+    await inspectWorkspaceInChrome(origin, cookie, secondCookie, (nextProfile, nextAdmin) => { profile = nextProfile; admin = nextAdmin; });
   } finally {
     app.kill();
     mock.closeAllConnections();

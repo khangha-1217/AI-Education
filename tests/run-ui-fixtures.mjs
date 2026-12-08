@@ -14,6 +14,12 @@ const result = spawnSync(process.execPath, ["--test", "--test-concurrency=1", ..
     WORKSPACE_FIXTURE_TEST: "1",
     QUESTION_FIXTURE_TEST: "1",
     ADMIN_FIXTURE_TEST: "1",
+    EXAM_FIXTURE_TEST: "1",
+    EXAM_AI_FIXTURE_TEST: "1",
+    EXAM_EXPORT_FIXTURE_TEST: "1",
+    LESSON_FIXTURE_TEST: "1",
+    LESSON_EXPORT_FIXTURE_TEST: "1",
+    IMPORT_FIXTURE_TEST: "1",
   },
 });
 

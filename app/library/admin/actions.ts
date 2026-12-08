@@ -58,13 +58,19 @@ export async function savePublication(form: FormData) {
     file_name: fileName,
     updated_at: new Date().toISOString(),
   };
+  const removeStorageFile = (path: string | null | undefined) =>
+    path ? db.storage.from("publications").remove([path]) : Promise.resolve();
+
   const result = id
     ? await db.from("publications").update(values).eq("id", id)
     : await db.from("publications").insert(values);
   if (result.error) {
     if (filePath && filePath !== current?.file_path)
-      await db.storage.from("publications").remove([filePath]);
+      await removeStorageFile(filePath);
     redirect("/library/admin?status=error");
+  }
+  if (current?.file_path && current.file_path !== filePath) {
+    await removeStorageFile(current.file_path);
   }
   revalidatePath("/library");
   if (id) revalidatePath("/library/" + id);
